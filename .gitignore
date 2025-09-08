@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+venv/
+
+.env
+user.txt
+credentials.json
+token.pickle
+*.pickle
+*.key
+*.pem
