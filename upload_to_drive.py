@@ -1,11 +1,12 @@
-# upload_to_drive.py
+import io
+import pandas as pd
+from googleapiclient.http import MediaIoBaseUpload
+from googleapiclient.discovery import build
+from google.oauth2.credentials import Credentials
+from google_auth_oauthlib.flow import InstalledAppFlow
+from google.auth.transport.requests import Request
 import os
 import pickle
-import io
-from google_auth_oauthlib.flow import InstalledAppFlow
-from googleapiclient.discovery import build
-from googleapiclient.http import MediaIoBaseUpload
-from google.auth.transport.requests import Request
 
 SCOPES = ['https://www.googleapis.com/auth/drive.file']
 
@@ -20,7 +21,7 @@ def authenticate_google_drive():
             creds.refresh(Request())
         else:
             flow = InstalledAppFlow.from_client_secrets_file(
-                'credentials.json', SCOPES)
+                'client_secret_2_422248319275-kmk8t1f6so9ul1brkpp674c6fmr7i3me.apps.googleusercontent.com.json', SCOPES)
             creds = flow.run_local_server(port=0)
 
         with open('token.pickle', 'wb') as token:
@@ -31,19 +32,29 @@ def authenticate_google_drive():
 
 def upload_csv_to_drive(service, rows, file_name, folder_id):
     
-    import csv
+    if isinstance(rows, list):
+        df = pd.DataFrame(rows)
+    else:
+        df = rows
+
+    # Cria CSV em memória
     csv_buffer = io.StringIO()
-    writer = csv.DictWriter(csv_buffer, fieldnames=["comment_id", "author_username", "text", "publication_date"])
-    writer.writeheader()
-    writer.writerows(rows)
+    df.to_csv(csv_buffer, index=False)
     csv_buffer.seek(0)
 
-    media = MediaIoBaseUpload(csv_buffer, mimetype='text/csv', resumable=True)
+    media = MediaIoBaseUpload(io.BytesIO(csv_buffer.getvalue().encode('utf-8')),
+                              mimetype='text/csv',
+                              resumable=True)
+
     file_metadata = {
         'name': file_name,
         'parents': [folder_id]
     }
 
-    file = service.files().create(body=file_metadata, media_body=media, fields='id').execute()
-    print(f"✅ Arquivo enviado para o Drive: {file_name} (ID: {file.get('id')})")
-    return file
+    file = service.files().create(
+        body=file_metadata,
+        media_body=media,
+        fields='id'
+    ).execute()
+
+    print(f"Arquivo enviado para o Drive: {file_name}, id: {file.get('id')}")

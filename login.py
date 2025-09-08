@@ -69,14 +69,18 @@ df = pd.read_csv(arquivo_csv, sep=None, engine="python")
 drive_service = authenticate_google_drive()
 
 for idx, video_url in enumerate(df["Link"]):
-    
+    print(f"\n Processando vídeo {idx}: {video_url}")
     rows = scraping_comments_for_video(driver, video_url)
 
+    if not rows:
+        print(" Nenhum comentário extraído, pulando upload.")
+        continue
     # Enviar direto para o Drive
     file_name = f"comentarios_{idx}.csv"
     upload_csv_to_drive(drive_service, rows, file_name, "1tsKyy3iuJ4bTF5XbKm4zDWmvtme-X9v9")
+    print(f" Vídeo {idx} processado.")
     
-    if idx == 1:  # apenas para teste
+    if idx == 2:  # apenas para teste
         break
 
 driver.quit()

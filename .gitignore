@@ -4,8 +4,8 @@ venv/
 
 .env
 user.txt
-credentials.json
 token.pickle
+client_secret_2_422248319275-kmk8t1f6so9ul1brkpp674c6fmr7i3me.apps.googleusercontent.com.json
 *.pickle
 *.key
 *.pem

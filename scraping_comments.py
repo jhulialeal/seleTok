@@ -96,7 +96,7 @@ def _open_comments_panel(driver):
         return False
 
 def _get_comments_container(driver):
-    _log("🔎 Procurando container de comentários...")
+    _log("Procurando container de comentários...")
     for sel in COMMENTS_CONTAINER_SELECTORS:
         try:
             container = WebDriverWait(driver, 15).until(
@@ -207,7 +207,7 @@ def _get_publication_date(el):
 def scraping_comments_for_video(driver, video_url: str,
                               out_csv: Optional[str] = None,
                               out_txt: Optional[str] = None) -> List[Dict[str, Any]]:
-    _log(f"🎬 Iniciando scraping: {video_url}")
+    _log(f"Iniciando scraping: {video_url}")
     driver.get(video_url)
     time.sleep(3)
 
@@ -248,27 +248,27 @@ def scraping_comments_for_video(driver, video_url: str,
 
     _log(f" {len(rows)} comentários extraídos.")
 
-    vid = re.search(r"/video/(\d+)", video_url)
-    vid = vid.group(1) if vid else "video"
-    if not out_csv: out_csv = f"comentarios_{vid}.csv"
-    if not out_txt: out_txt = f"comentarios_{vid}.txt"
+    # vid = re.search(r"/video/(\d+)", video_url)
+    # vid = vid.group(1) if vid else "video"
+    # if not out_csv: out_csv = f"comentarios_{vid}.csv"
+    # if not out_txt: out_txt = f"comentarios_{vid}.txt"
 
-    try:
-        with open(out_csv, "w", newline="", encoding="utf-8") as f:
-            w = csv.DictWriter(f, fieldnames=["comment_id", "author_username", "text", "publication_date"])
-            w.writeheader()
-            w.writerows(rows)
-        _log(f" CSV salvo: {out_csv}")
-    except Exception as e:
-        _log(f" Erro ao salvar CSV: {e}")
+    # try:
+    #     with open(out_csv, "w", newline="", encoding="utf-8") as f:
+    #         w = csv.DictWriter(f, fieldnames=["comment_id", "author_username", "text", "publication_date"])
+    #         w.writeheader()
+    #         w.writerows(rows)
+    #     _log(f" CSV salvo: {out_csv}")
+    # except Exception as e:
+    #     _log(f" Erro ao salvar CSV: {e}")
 
-    try:
-        with open(out_txt, "w", encoding="utf-8") as f:
-            for r in rows:
-                at = f"@{r['author_username']}"
-                f.write(f"[{at}] {r['text']} (Publicado: {r['publication_date']})\n")
-        _log(f" TXT salvo: {out_txt}")
-    except Exception as e:
-        _log(f" Erro ao salvar TXT: {e}")
+    # try:
+    #     with open(out_txt, "w", encoding="utf-8") as f:
+    #         for r in rows:
+    #             at = f"@{r['author_username']}"
+    #             f.write(f"[{at}] {r['text']} (Publicado: {r['publication_date']})\n")
+    #     _log(f" TXT salvo: {out_txt}")
+    # except Exception as e:
+    #     _log(f" Erro ao salvar TXT: {e}")
 
     return rows
